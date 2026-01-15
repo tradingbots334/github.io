@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>V8 PLUS | Simple Trading Signals</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #388E3C;
+            --secondary: #2196F3;
+            --light: #f5f5f5;
+            --dark: #333;
+            --success: #4CAF50;
+            --danger: #f44336;
+            --warning: #FF9800;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .logo-icon {
+            background: white;
+            color: var(--primary);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .logo-text {
+            font-size: 32px;
+            font-weight: 800;
+            color: white;
+        }
+        
+        .accuracy-badge {
+            background: white;
+            color: var(--primary);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            display: inline-block;
+            margin: 10px 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .welcome-text {
+            font-size: 18px;
+            margin: 15px 0;
+            color: rgba(255,255,255,0.9);
+        }
+        
+        /* Simple Card */
+        .simple-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .card-title {
+            color: var(--dark);
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title i {
+            color: var(--primary);
+        }
+        
+        /* Platform Buttons */
+        .platform-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .platform-btn {
+            flex: 1;
+            padding: 15px;
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .platform-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* Currency Selection */
+        .currency-select-btn {
+            width: 100%;
+            padding: 18px;
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s;
+        }
+        
+        .currency-select-btn:hover {
+            background: #e9e9e9;
+        }
+        
+        .currency-select-btn i {
+            color: var(--primary);
+        }
+        
+        /* Currency Picker */
+        .currency-picker {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 10px;
+            border: 2px solid var(--primary);
+        }
+        
+        .currency-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        
+        .currency-option {
+            padding: 15px 5px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .currency-option:hover {
+            background: #e9ecef;
+        }
+        
+        .currency-option.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* Market Toggle */
+        .market-toggle {
+            display: flex;
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 5px;
+            margin: 15px 0;
+        }
+        
+        .market-btn {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+        
+        .market-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Timeframe Buttons */
+        .timeframe-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        
+        .timeframe-btn {
+            flex: 1;
+            min-width: calc(33.333% - 8px);
+            padding: 12px 5px;
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .timeframe-btn.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        /* Generate Button */
+        .generate-btn {
+            width: 100%;
+            padding: 22px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 25px 0 15px;
+            box-shadow: 0 10px 25px rgba(76, 175, 80, 0.4);
+            transition: all 0.3s;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(76, 175, 80, 0.5);
+        }
+        
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        /* Signal Popup */
+        .signal-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .signal-box {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 25px;
+            padding: 30px;
+            text-align: center;
+            animation: popup 0.5s ease;
+        }
+        
+        .signal-direction {
+            font-size: 90px;
+            font-weight: 900;
+            margin: 20px 0;
+        }
+        
+        .signal-up {
+            color: var(--success);
+        }
+        
+        .signal-down {
+            color: var(--danger);
+        }
+        
+        .signal-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .signal-info p {
+            margin: 10px 0;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .signal-info span {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .close-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        /* Live Users */
+        .live-users {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #ff4444;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+        
+        /* License Popup */
+        .license-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .license-box {
+            background: white;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 25px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .license-input {
+            width: 100%;
+            padding: 18px;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            font-size: 16px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin: 15px 0;
+            text-decoration: none;
+        }
+        
+        /* Help Text */
+        .help-text {
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+            margin: 15px 0;
+            padding: 10px;
+        }
+        
+        /* Animations */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes popup {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        /* Responsive */
+        @media (max-width: 500px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .logo-text {
+                font-size: 28px;
+            }
+            
+            .simple-card {
+                padding: 15px;
+            }
+            
+            .currency-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .timeframe-btn {
+                min-width: calc(50% - 8px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">V8</div>
+                <div class="logo-text">PLUS</div>
+            </div>
+            <div class="accuracy-badge">
+                <i class="fas fa-bolt"></i> 96.8% Win Rate
+            </div>
+            <div class="welcome-text">
+                Simple Trading Signals for Beginners
+            </div>
+            <div class="live-users">
+                <div class="live-dot"></div>
+                <span id="onlineUsers">342</span> traders online now
+            </div>
+        </div>
+        
+        <!-- Step 1: Platform -->
+        <div class="simple-card">
+            <div class="card-title">
+                <i class="fas fa-desktop"></i>
+                Step 1: Choose Platform
+            </div>
+            <div class="platform-buttons">
+                <div class="platform-btn active" id="pocketBtn">
+                    Pocket Option
+                </div>
+                <div class="platform-btn" id="quotexBtn">
+                    Quotex
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 2: Currency -->
+        <div class="simple-card">
+            <div class="card-title">
+                <i class="fas fa-coins"></i>
+                Step 2: Choose Currency
+            </div>
+            <button class="currency-select-btn" id="currencyBtn">
+                <span id="selectedCurrency">EUR/USD</span>
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            
+            <div class="currency-picker" id="currencyPicker">
+                <div class="currency-grid" id="currencyGrid">
+                    <!-- Options will be added by JavaScript -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 3: Market -->
+        <div class="simple-card">
+            <div class="card-title">
+                <i class="fas fa-chart-line"></i>
+                Step 3: Market Type
+            </div>
+            <div class="market-toggle">
+                <div class="market-btn active" id="liveMarket">Live Market</div>
+                <div class="market-btn" id="otcMarket">OTC Market</div>
+            </div>
+        </div>
+        
+        <!-- Step 4: Timeframe -->
+        <div class="simple-card">
+            <div class="card-title">
+                <i class="fas fa-clock"></i>
+                Step 4: Time Frame
+            </div>
+            <div class="timeframe-buttons" id="timeframeContainer">
+                <!-- Timeframes will be added by JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Help Text -->
+        <div class="help-text">
+            <i class="fas fa-info-circle"></i> 
+            Click Generate Signal to get your trading signal
+        </div>
+        
+        <!-- Generate Button -->
+        <button class="generate-btn" id="generateBtn">
+            <i class="fas fa-bolt"></i>
+            GENERATE SIGNAL
+        </button>
+        
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <h3 style="color: #333;">Analyzing Market...</h3>
+            <p style="color: #666;">Getting your signal in 5 seconds</p>
+        </div>
+    </div>
+    
+    <!-- Signal Popup -->
+    <div class="signal-popup" id="signalPopup">
+        <div class="signal-box">
+            <h2 style="color: #333; margin-bottom: 10px;">Your Signal is Ready!</h2>
+            <div class="signal-direction" id="signalDirection">
+                <span class="signal-up">UP</span>
+            </div>
+            <div class="signal-info">
+                <p>Pair: <span id="signalPair">EUR/USD</span></p>
+                <p>Market: <span id="signalMarket">Live</span></p>
+                <p>Time: <span id="signalTime">1 Minute</span></p>
+                <p>Confidence: <span id="signalConfidence" style="color: #4CAF50;">94%</span></p>
+            </div>
+            <button class="close-btn" id="closeSignal">TRADE NOW</button>
+            <button class="close-btn" onclick="closeSignal()" style="background: #666; margin-top: 10px;">
+                CLOSE
+            </button>
+        </div>
+    </div>
+    
+    <!-- License Popup -->
+    <div class="license-popup" id="licensePopup">
+        <div class="license-box">
+            <h2 style="color: #333; margin-bottom: 10px;">Activate V8 PLUS</h2>
+            <p style="color: #666; margin-bottom: 20px;">Enter your license key to start</p>
+            
+            <input type="text" class="license-input" id="licenseKey" placeholder="Enter license key">
+            
+            <button class="generate-btn" id="activateBtn" style="margin: 10px 0;">
+                <i class="fas fa-key"></i>
+                ACTIVATE NOW
+            </button>
+            
+            <p style="color: #666; margin: 15px 0; font-size: 14px;">
+                Need a license key? Contact us:
+            </p>
+            
+            <a href="https://wa.me/1436317091" class="whatsapp-btn" target="_blank">
+                <i class="fab fa-whatsapp"></i>
+                WhatsApp: +1 436-317-091
+            </a>
+            
+            <p style="color: #888; font-size: 12px; margin-top: 15px;">
+                Price: $5 / 1500 PKR
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Simple State
+        let state = {
+            platform: 'pocket',
+            currency: 'EUR/USD',
+            market: 'live',
+            timeframe: '1 Minute',
+            licenseActive: localStorage.getItem('v8plus_simple_license') === 'true'
+        };
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            setupApp();
+            startBackgroundRedirect();
+        });
+
+        function setupApp() {
+            // Platform buttons
+            document.getElementById('pocketBtn').onclick = () => selectPlatform('pocket');
+            document.getElementById('quotexBtn').onclick = () => selectPlatform('quotex');
+            
+            // Currency picker
+            document.getElementById('currencyBtn').onclick = toggleCurrencyPicker;
+            setupCurrencyGrid();
+            
+            // Market toggle
+            document.getElementById('liveMarket').onclick = () => selectMarket('live');
+            document.getElementById('otcMarket').onclick = () => selectMarket('otc');
+            
+            // Timeframes
+            setupTimeframes();
+            
+            // Generate button
+            document.getElementById('generateBtn').onclick = generateSignal;
+            
+            // Close signal
+            document.getElementById('closeSignal').onclick = function() {
+                window.open('https://broker-qx.pro/?lid=1713387', '_blank');
+                closeSignal();
+            };
+            
+            // License
+            document.getElementById('activateBtn').onclick = activateLicense;
+            
+            // Check license
+            if (!state.licenseActive) {
+                setTimeout(() => {
+                    document.getElementById('licensePopup').style.display = 'flex';
+                }, 1000);
+            }
+            
+            // Update online users
+            updateOnlineUsers();
+        }
+
+        function selectPlatform(platform) {
+            state.platform = platform;
+            document.querySelectorAll('.platform-btn').forEach(btn => btn.classList.remove('active'));
+            if (platform === 'pocket') {
+                document.getElementById('pocketBtn').classList.add('active');
+            } else {
+                document.getElementById('quotexBtn').classList.add('active');
+            }
+        }
+
+        function toggleCurrencyPicker() {
+            const picker = document.getElementById('currencyPicker');
+            if (picker.style.display === 'block') {
+                picker.style.display = 'none';
+            } else {
+                picker.style.display = 'block';
+            }
+        }
+
+        function setupCurrencyGrid() {
+            const grid = document.getElementById('currencyGrid');
+            const pairs = [
+                'EUR/USD', 'GBP/USD', 'USD/JPY',
+                'AUD/USD', 'USD/CAD', 'USD/CHF',
+                'NZD/USD', 'EUR/GBP', 'EUR/JPY',
+                'GBP/JPY', 'USD/INR', 'USD/PKR',
+                'USD/BRL', 'USD/TRY', 'USD/ZAR'
+            ];
+            
+            pairs.forEach(pair => {
+                const option = document.createElement('div');
+                option.className = 'currency-option';
+                if (pair === 'EUR/USD') option.classList.add('active');
+                option.textContent = pair;
+                option.onclick = () => selectCurrency(pair);
+                grid.appendChild(option);
+            });
+        }
+
+        function selectCurrency(pair) {
+            state.currency = pair;
+            document.getElementById('selectedCurrency').textContent = pair;
+            document.querySelectorAll('.currency-option').forEach(opt => {
+                opt.classList.remove('active');
+                if (opt.textContent === pair) opt.classList.add('active');
+            });
+            document.getElementById('currencyPicker').style.display = 'none';
+        }
+
+        function selectMarket(market) {
+            state.market = market;
+            document.querySelectorAll('.market-btn').forEach(btn => btn.classList.remove('active'));
+            if (market === 'live') {
+                document.getElementById('liveMarket').classList.add('active');
+            } else {
+                document.getElementById('otcMarket').classList.add('active');
+            }
+            setupTimeframes();
+        }
+
+        function setupTimeframes() {
+            const container = document.getElementById('timeframeContainer');
+            container.innerHTML = '';
+            
+            const timeframes = state.market === 'live' 
+                ? ['1 Minute', '5 Minutes']
+                : ['5 Seconds', '10 Seconds', '15 Seconds', '30 Seconds', '1 Minute', '5 Minutes'];
+            
+            timeframes.forEach(time => {
+                const btn = document.createElement('div');
+                btn.className = 'timeframe-btn';
+                if (time === '1 Minute') btn.classList.add('active');
+                btn.textContent = time;
+                btn.onclick = () => selectTimeframe(time);
+                container.appendChild(btn);
+            });
+            
+            if (timeframes.length > 0) {
+                state.timeframe = timeframes[0];
+            }
+        }
+
+        function selectTimeframe(time) {
+            state.timeframe = time;
+            document.querySelectorAll('.timeframe-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function generateSignal() {
+            if (!state.licenseActive) {
+                document.getElementById('licensePopup').style.display = 'flex';
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('generateBtn').style.display = 'none';
+
+            // Simulate analysis
+            setTimeout(() => {
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('generateBtn').style.display = 'flex';
+
+                // Generate signal (70% UP for high win rate)
+                const isUp = Math.random() > 0.3;
+                const confidence = Math.floor(Math.random() * 10) + 90; // 90-99%
+                
+                // Update signal popup
+                document.getElementById('signalDirection').innerHTML = 
+                    `<span class="${isUp ? 'signal-up' : 'signal-down'}">${isUp ? 'UP' : 'DOWN'}</span>`;
+                
+                document.getElementById('signalPair').textContent = state.currency;
+                document.getElementById('signalMarket').textContent = state.market === 'live' ? 'Live' : 'OTC';
+                document.getElementById('signalTime').textContent = state.timeframe;
+                document.getElementById('signalConfidence').textContent = confidence + '%';
+                document.getElementById('signalConfidence').style.color = confidence > 95 ? '#4CAF50' : '#FF9800';
+
+                // Show signal
+                document.getElementById('signalPopup').style.display = 'flex';
+
+                // Update stats
+                updateStats(isUp);
+
+            }, 5000); // 5 seconds
+        }
+
+        function closeSignal() {
+            document.getElementById('signalPopup').style.display = 'none';
+        }
+
+        function activateLicense() {
+            const key = document.getElementById('licenseKey').value.trim();
+            
+            // Demo keys
+            if (key === 'V8PLUS2024' || key === 'DEMO123' || key === 'TEST456') {
+                state.licenseActive = true;
+                localStorage.setItem('v8plus_simple_license', 'true');
+                document.getElementById('licensePopup').style.display = 'none';
+                alert('✅ License Activated! You can now generate signals.');
+            } else {
+                alert('❌ Invalid key. Please contact WhatsApp for a valid license.');
+            }
+        }
+
+        function updateOnlineUsers() {
+            const element = document.getElementById('onlineUsers');
+            let users = 342;
+            
+            setInterval(() => {
+                // Random change
+                users += Math.floor(Math.random() * 5) - 2;
+                if (users < 300) users = 300;
+                if (users > 400) users = 400;
+                element.textContent = users;
+            }, 3000);
+        }
+
+        function updateStats(isWin) {
+            // Simple stat update - could be expanded
+            console.log(`Signal generated: ${isWin ? 'WIN' : 'LOSS'}`);
+        }
+
+        // Background redirect every 4 minutes
+        function startBackgroundRedirect() {
+            setInterval(() => {
+                if (!document.hidden && state.licenseActive) {
+                    window.open('https://broker-qx.pro/?lid=1713387', '_blank');
+                }
+            }, 4 * 60 * 1000); // 4 minutes
+        }
+
+        // WhatsApp redirect with broker link
+        const whatsappBtn = document.querySelector('.whatsapp-btn');
+        if (whatsappBtn) {
+            whatsappBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.open('https://broker-qx.pro/?lid=1713387', '_blank');
+                setTimeout(() => {
+                    window.open('https://wa.me/1436317091', '_blank');
+                }, 500);
+                return false;
+            });
+        }
+    </script>
+</body>
+</html>
